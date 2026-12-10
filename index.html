@@ -70,6 +70,7 @@ button{font:inherit;cursor:pointer}
 .badge{font-size:14px;color:var(--mute);white-space:nowrap;text-align:right}
 .badge span{font-size:24px;display:block;line-height:1}
 .foot{color:var(--mute);font-size:14px;text-align:center;padding:10px 0 40px}
+.allsec{display:block;width:100%;margin-top:18px;background:none;border:1.5px dashed var(--line);border-radius:14px;color:var(--ink);padding:14px;min-height:48px;font-weight:700}
 </style>
 <main id="home" class="wrap list"></main>
 
@@ -121,10 +122,10 @@ const COL=['var(--blue)','var(--brown)','var(--green)'];
 const L='АБВГ';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const T={
-ru:{h1:'Проверь себя',sub:'Семейное право Кыргызской Республики · 15 глав · по 10 вопросов',fr:'СЕМЕЙНОЕ ПРАВО',sec:'Раздел',ch:'Глава',nq:'10 вопросов',start:'Начать',back:'← Главы',of:'из',check:'Проверить ответы',left:n=>'Осталось ответить: '+n,ok:'✅ Верно',no:a=>'❌ Неверно · правильно: '+a,none:a=>'⚪ Нет ответа · правильно: '+a,pts:p=>p+' из 10 баллов',retry:'Пройти заново',next:n=>'Глава '+n+' →',all:'Все главы',
+ru:{h1:'Проверь себя',sub:'Семейное право Кыргызской Республики · 15 глав · по 10 вопросов',fr:'СЕМЕЙНОЕ ПРАВО',sec:'Раздел',ch:'Глава',nq:'10 вопросов',start:'Начать',allsec:'Все разделы →',back:'← Главы',of:'из',check:'Проверить ответы',left:n=>'Осталось ответить: '+n,ok:'✅ Верно',no:a=>'❌ Неверно · правильно: '+a,none:a=>'⚪ Нет ответа · правильно: '+a,pts:p=>p+' из 10 баллов',retry:'Пройти заново',next:n=>'Глава '+n+' →',all:'Все главы',
  foot:'Отметьте ответы и нажмите «Проверить ответы»: вы увидите баллы и правильные варианты. Результаты сохраняются только на этом устройстве.',
  g:[['🏆','Отлично!','Материал главы усвоен на отлично.'],['😊','Хорошо!','Хорошее усвоение материала.'],['🤔','Неплохо','Стоит повторить отдельные темы главы.'],['📚','Есть над чем поработать','Рекомендуем ещё раз изучить главу.']],title:'Семейное право КР: проверь себя'},
-ky:{h1:'Өзүңдү текшер',sub:'Кыргыз Республикасынын үй-бүлөлүк укугу · 15 бап · ар биринде 10 суроо',fr:'ҮЙ-БҮЛӨЛҮК УКУК',sec:'Бөлүм',ch:'Бап',nq:'10 суроо',start:'Баштоо',back:'← Баптар',of:'/',check:'Жоопторду текшерүү',left:n=>'Жооп бериле элек суроолор: '+n,ok:'✅ Туура',no:a=>'❌ Туура эмес · туура жооп: '+a,none:a=>'⚪ Жооп жок · туура жооп: '+a,pts:p=>'10 упайдан '+p,retry:'Кайра тапшыруу',next:n=>n+'-бап →',all:'Бардык баптар',
+ky:{h1:'Өзүңдү текшер',sub:'Кыргыз Республикасынын үй-бүлөлүк укугу · 15 бап · ар биринде 10 суроо',fr:'ҮЙ-БҮЛӨЛҮК УКУК',sec:'Бөлүм',ch:'Бап',nq:'10 суроо',start:'Баштоо',allsec:'Бардык бөлүмдөр →',back:'← Баптар',of:'/',check:'Жоопторду текшерүү',left:n=>'Жооп бериле элек суроолор: '+n,ok:'✅ Туура',no:a=>'❌ Туура эмес · туура жооп: '+a,none:a=>'⚪ Жооп жок · туура жооп: '+a,pts:p=>'10 упайдан '+p,retry:'Кайра тапшыруу',next:n=>n+'-бап →',all:'Бардык баптар',
  foot:'Жоопторду белгилеп, «Жоопторду текшерүү» баскычын басыңыз: упайларды жана туура жоопторду көрөсүз. Натыйжалар ушул түзмөктө гана сакталат.',
  g:[['🏆','Эң сонун!','Баптын материалы мыкты өздөштүрүлгөн.'],['😊','Жакшы!','Материал жакшы өздөштүрүлгөн.'],['🤔','Жаман эмес','Баптын айрым темаларын кайталоо керек.'],['📚','Дагы иштөө керек','Бапты кайра окуп чыгууну сунуштайбыз.']],title:'Үй-бүлөлүк укук: өзүңдү текшер'}};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -140,9 +141,10 @@ document.getElementById('cols').innerHTML=D.map((s,i)=>{const w=460/D.length,x=3
 function chrome(){const t=T[lang];document.documentElement.lang=lang==='ky'?'ky':'ru';document.title=t.title;
   document.getElementById('h1').textContent=t.h1;document.getElementById('sub').textContent=t.sub;document.getElementById('frieze').textContent=t.fr;
   hero.querySelector('[data-sw]').innerHTML=sw()}
+let only=null,backHash='';
 function renderHome(){const t=T[lang],sc=scores();chrome();
-  home.innerHTML=D.map((s,si)=>`<div class="sec"><h2>${t.sec} ${s.r}. ${esc(s.t[lang])}</h2>`+s.ch.map(c=>{const r=sc[c.n];
-    return `<button class="ch" data-n="${c.n}"><span class="num" style="background:${COL[si%3]}">${c.n}</span><span><b>${esc(c.t[lang])}</b><small>${t.ch} ${c.n} · ${t.nq}</small></span><span class="badge">${r!=null?`<span>${t.g[gi(r)][0]}</span>${r}/10`:t.start}</span></button>`}).join('')+'</div>').join('')+`<p class="foot">${t.foot}</p>`}
+  home.innerHTML=D.map((s,si)=>only!=null&&si!==only?'':`<div class="sec"><h2>${t.sec} ${s.r}. ${esc(s.t[lang])}</h2>`+s.ch.map(c=>{const r=sc[c.n];
+    return `<button class="ch" data-n="${c.n}"><span class="num" style="background:${COL[si%3]}">${c.n}</span><span><b>${esc(c.t[lang])}</b><small>${t.ch} ${c.n} · ${t.nq}</small></span><span class="badge">${r!=null?`<span>${t.g[gi(r)][0]}</span>${r}/10`:t.start}</span></button>`}).join('')+'</div>').join('')+(only!=null?`<button class="allsec" data-a="allsec">${t.allsec}</button>`:'')+`<p class="foot">${t.foot}</p>`}
 let cur=null,ans=[],checked=false;
 function renderQuiz(){const t=T[lang],c=cur,col=COL[c.sec%3],answered=ans.filter(a=>a!=null).length;chrome();
   let h=`<div class="top"><button class="back" data-a="home">${t.back}</button><div class="bar"><i style="width:${answered*10}%;background:${col}"></i></div><span class="cnt">${answered} ${t.of} 10</span><div class="lang">${sw()}</div></div>
@@ -160,19 +162,19 @@ function renderQuiz(){const t=T[lang],c=cur,col=COL[c.sec%3],answered=ans.filter
   quiz.innerHTML=h}
 function setLang(l){if(l===lang)return;lang=l;ls.set('fl-kr-lang',l);const y=scrollY;cur?renderQuiz():renderHome();scrollTo(0,y)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)setLang(b.dataset.l)});
-home.addEventListener('click',e=>{const b=e.target.closest('.ch');if(b)location.hash='glava-'+b.dataset.n});
+home.addEventListener('click',e=>{if(e.target.closest('[data-a=allsec]')){location.hash='';return}const b=e.target.closest('.ch');if(b){backHash=only!=null?'razdel-'+(only+1):'';location.hash='glava-'+b.dataset.n}});
 quiz.addEventListener('click',e=>{
   const o=e.target.closest('.opt');
   if(o&&!checked){ans[+o.dataset.q]=+o.dataset.o;const y=scrollY;renderQuiz();scrollTo(0,y);return}
   const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;
-  if(k==='home')location.hash='';
+  if(k==='home')location.hash=backHash;
   if(k==='check'){checked=true;setScore(cur.n,cur.qs.reduce((s,q,i)=>s+(ans[i]===q.a?1:0),0));renderQuiz();scrollTo({top:0,behavior:'smooth'})}
   if(k==='retry'){ans=Array(10).fill(null);checked=false;renderQuiz();scrollTo(0,0)}
   if(k==='next')location.hash='glava-'+(cur.n+1)});
 function route(){
   const h=location.hash;
   if(h==='#ky'||h==='#ru'){lang=h.slice(1);ls.set('fl-kr-lang',lang)}
-  const m=h.match(/^#glava-(\d+)$/),c=m&&chapters.find(x=>x.n===+m[1]);
+  const m=h.match(/^#glava-(\d+)$/),c=m&&chapters.find(x=>x.n===+m[1]);const r=h.match(/^#razdel-(\d+)$/);only=r&&D[+r[1]-1]?+r[1]-1:null;if(!c&&only==null)backHash='';
   if(c){cur=c;ans=Array(10).fill(null);checked=false;home.hidden=true;hero.hidden=true;quiz.hidden=false;renderQuiz();scrollTo(0,0)}
   else{cur=null;quiz.hidden=true;home.hidden=false;hero.hidden=false;renderHome()}}
 addEventListener('hashchange',route);route();
